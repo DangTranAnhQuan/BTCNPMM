@@ -11,21 +11,31 @@ function App() {
   useEffect(() => {
     const fetchAccount = async () => {
       setAppLoading(true);
-      const res = await axios.get(`/v1/api/account`);
-      if (res && !res.message) {
-        setAuth({
-          isAuthenticated: true,
-          user: {
-            email: res.email,
-            name: res.name,
-          },
-        });
+      try {
+        const res = await axios.get(`/v1/api/account`);
+        if (res && !res.message) {
+          setAuth({
+            isAuthenticated: true,
+            user: {
+              email: res.email,
+              name: res.name,
+              role: res.role,
+            },
+          });
+        }
+      } catch (error) {
+        // 401 means user is not logged in, which is fine
+        console.log(
+          "Not authenticated or error fetching account:",
+          error?.response?.status,
+        );
+      } finally {
+        setAppLoading(false);
       }
-      setAppLoading(false);
     };
 
     fetchAccount();
-  }, []);
+  }, [setAppLoading, setAuth]);
 
   return (
     <div>

@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { Button, Col, Divider, Form, Input, notification, Row } from "antd";
 import { loginApi } from "../util/api";
 import { Link, useNavigate } from "react-router-dom";
@@ -25,6 +25,7 @@ const LoginPage = () => {
         user: {
           email: res?.user?.email ?? "",
           name: res?.user?.name ?? "",
+          role: res?.user?.role ?? "",
         },
       });
       navigate("/");

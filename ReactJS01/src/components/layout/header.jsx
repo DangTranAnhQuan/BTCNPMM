@@ -1,15 +1,17 @@
-import React, { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   UsergroupAddOutlined,
   HomeOutlined,
   SettingOutlined,
+  ShoppingOutlined,
 } from "@ant-design/icons";
 import { Menu } from "antd";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/auth.context";
 
 const Header = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { auth, setAuth } = useContext(AuthContext);
   console.log(">>> check auth: ", auth);
 
@@ -21,6 +23,7 @@ const Header = () => {
       user: {
         email: "",
         name: "",
+            role: "",
       },
     });
     navigate("/");
@@ -31,6 +34,11 @@ const Header = () => {
       label: <Link to={"/"}>Home Page</Link>,
       key: "home",
       icon: <HomeOutlined />,
+    },
+    {
+      label: <Link to={"/products"}>Sản phẩm</Link>,
+      key: "products",
+      icon: <ShoppingOutlined />,
     },
     ...(auth.isAuthenticated
       ? [
@@ -63,7 +71,24 @@ const Header = () => {
     },
   ];
 
-  const [current, setCurrent] = useState("mail");
+  const [current, setCurrent] = useState("home");
+
+  useEffect(() => {
+    if (
+      location.pathname.startsWith("/products") ||
+      location.pathname.startsWith("/product")
+    ) {
+      setCurrent("products");
+      return;
+    }
+
+    if (location.pathname === "/") {
+      setCurrent("home");
+      return;
+    }
+
+    setCurrent(location.pathname.replace("/", "") || "home");
+  }, [location.pathname]);
 
   const onClick = (e) => {
     console.log("click ", e);

@@ -10,6 +10,8 @@ import HomePage from "./pages/home.jsx";
 import LoginPage from "./pages/login.jsx";
 import ForgotPasswordPage from "./pages/forgotPassword.jsx";
 import { AuthWrapper } from "./components/context/auth.context.jsx";
+import ProductsPage from "./pages/products.jsx";
+import ProductDetailPage from "./pages/productDetail.jsx";
 
 const router = createBrowserRouter([
   {
@@ -19,6 +21,14 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <HomePage />,
+      },
+      {
+        path: "products",
+        element: <ProductsPage />,
+      },
+      {
+        path: "product/:id",
+        element: <ProductDetailPage />,
       },
       {
         path: "user",
