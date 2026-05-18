@@ -30,4 +30,56 @@ const forgotPasswordApi = (email, newPassword) => {
   return axios.post(URL_API, data);
 };
 
-export { createUserApi, loginApi, getUserApi, forgotPasswordApi };
+// Product APIs
+const getProductsByCategoryApi = (
+  category = "Tất cả",
+  page = 1,
+  limit = 10,
+) => {
+  const URL_API = "/v1/api/products";
+  return axios.get(URL_API, {
+    params: { category, page, limit },
+  });
+};
+
+const getTopSellersApi = (limit = 10) => {
+  const URL_API = "/v1/api/products/top-sellers";
+  return axios.get(URL_API, {
+    params: { limit },
+  });
+};
+
+const getMostViewedApi = (limit = 10) => {
+  const URL_API = "/v1/api/products/most-viewed";
+  return axios.get(URL_API, {
+    params: { limit },
+  });
+};
+
+const getCategoriesApi = () => {
+  const URL_API = "/v1/api/categories";
+  return axios.get(URL_API);
+};
+
+const getAllProductsApi = () => {
+  const URL_API = "/v1/api/products";
+  return axios.get(URL_API);
+};
+
+const updateProductViewsApi = (productId) => {
+  const URL_API = `/v1/api/products/${productId}/views`;
+  return axios.put(URL_API);
+};
+
+export {
+  createUserApi,
+  loginApi,
+  getUserApi,
+  forgotPasswordApi,
+  getProductsByCategoryApi,
+  getTopSellersApi,
+  getMostViewedApi,
+  getCategoriesApi,
+  getAllProductsApi,
+  updateProductViewsApi,
+};

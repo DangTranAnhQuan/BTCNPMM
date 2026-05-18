@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   ArrowRightOutlined,
   FireOutlined,
@@ -15,17 +15,56 @@ import {
   Statistic,
   Tag,
   Typography,
+  Spin
 } from "antd";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../components/context/auth.context";
-import { categories, formatPrice, products } from "../data/storefront";
+import { formatPrice } from "../data/storefront"; 
 import ProductCard from "../components/store/productCard";
+import TopProducts from "../components/store/topProducts";
+
+import { getAllProductsApi, getCategoriesApi } from "../util/api";
 
 const { Title, Paragraph, Text } = Typography;
 
 const HomePage = () => {
   const navigate = useNavigate();
   const { auth } = useContext(AuthContext);
+
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // --- FETCH DATA KHI LOAD TRANG CHỦ ---
+  useEffect(() => {
+    const fetchHomeData = async () => {
+      try {
+        setLoading(true);
+        const [resProd, resCat] = await Promise.all([
+          getAllProductsApi(),
+          getCategoriesApi()
+        ]);
+
+        let actualProducts = [];
+        if (Array.isArray(resProd.data)) actualProducts = resProd.data;
+        else if (resProd.data?.data) actualProducts = resProd.data.data;
+        else if (resProd.data?.products) actualProducts = resProd.data.products;
+        setProducts(actualProducts);
+
+        let actualCategories = [];
+        if (Array.isArray(resCat.data)) actualCategories = resCat.data;
+        else if (resCat.data?.data) actualCategories = resCat.data.data;
+        setCategories(actualCategories);
+
+      } catch (error) {
+        console.error("Error fetching home data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHomeData();
+  }, []);
 
   const newestProducts = products.filter(
     (product) => product.collection === "newest",
@@ -36,6 +75,14 @@ const HomePage = () => {
   const featuredProducts = products.filter(
     (product) => product.collection === "featured",
   );
+
+  if (loading) {
+    return (
+      <div style={{ textAlign: "center", padding: "100px" }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   return (
     <div className="storefront-page">
@@ -61,7 +108,8 @@ const HomePage = () => {
             <Button
               size="large"
               onClick={() =>
-                navigate(`/product/${newestProducts[0]?.id ?? products[0]?.id}`)
+                // Sửa id thành _id cho khớp MongoDB
+                navigate(`/product/${newestProducts[0]?._id || products[0]?._id}`)
               }
             >
               Xem hàng mới
@@ -69,10 +117,10 @@ const HomePage = () => {
           </Space>
           <div className="hero-stats">
             <Statistic title="Sản phẩm" value={products.length} />
-            <Statistic title="Danh mục" value={categories.length - 1} />
+            <Statistic title="Danh mục" value={categories.length} />
             <Statistic
               title="Đã bán"
-              value={products.reduce((sum, item) => sum + item.sold, 0)}
+              value={products.reduce((sum, item) => sum + (item.sold || 0), 0)}
             />
           </div>
         </div>
@@ -144,6 +192,14 @@ const HomePage = () => {
       </section>
 
       <section className="home-section">
+        <TopProducts type="sellers" title="Sản phẩm bán chạy nhất" />
+      </section>
+
+      <section className="home-section">
+        <TopProducts type="viewed" title="Sản phẩm xem nhiều nhất" />
+      </section>
+
+      <section className="home-section">
         <div className="section-head">
           <div>
             <Text className="section-kicker">Mới nhất</Text>
@@ -152,7 +208,7 @@ const HomePage = () => {
         </div>
         <Row gutter={[16, 16]}>
           {newestProducts.map((product) => (
-            <Col xs={24} sm={12} lg={8} key={product.id}>
+            <Col xs={24} sm={12} lg={8} key={product._id || product.id}>
               <ProductCard product={product} />
             </Col>
           ))}
@@ -168,7 +224,7 @@ const HomePage = () => {
         </div>
         <Row gutter={[16, 16]}>
           {bestSellingProducts.map((product) => (
-            <Col xs={24} sm={12} lg={6} key={product.id}>
+            <Col xs={24} sm={12} lg={6} key={product._id || product.id}>
               <ProductCard product={product} compact />
             </Col>
           ))}
@@ -184,11 +240,11 @@ const HomePage = () => {
         </div>
         <Row gutter={[16, 16]}>
           {featuredProducts.map((product) => (
-            <Col xs={24} md={12} key={product.id}>
+            <Col xs={24} md={12} key={product._id || product.id}>
               <Card
                 className="feature-card"
                 bordered={false}
-                onClick={() => navigate(`/product/${product.id}`)}
+                onClick={() => navigate(`/product/${product._id || product.id}`)}
               >
                 <div
                   className="feature-image"

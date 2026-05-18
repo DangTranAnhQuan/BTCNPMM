@@ -2,8 +2,24 @@ require("dotenv").config();
 const jwt = require("jsonwebtoken");
 
 const auth = (req, res, next) => {
-  const white_lists = ["/", "/register", "/login", "/forgot-password"];
-  if (white_lists.find((item) => "/v1/api" + item === req.originalUrl)) {
+  const white_lists = [
+    "/",
+    "/register",
+    "/login",
+    "/forgot-password",
+    "/products",
+    "/categories",
+  ];
+
+  // Check if path is product-related (for top-sellers, most-viewed, views)
+  const isProductPath =
+    req.originalUrl.includes("/products") ||
+    req.originalUrl.includes("/categories");
+
+  if (
+    white_lists.find((item) => "/v1/api" + item === req.originalUrl) ||
+    isProductPath
+  ) {
     next();
   } else {
     if (req?.headers?.authorization?.split(" ")?.[1]) {
@@ -21,12 +37,12 @@ const auth = (req, res, next) => {
         next();
       } catch (error) {
         return res.status(401).json({
-          message: "Token bị hết hạn/hoặc không hợp lệ",
+          message: "Token b? h?t h?n/ho?c kh�ng h?p l?",
         });
       }
     } else {
       return res.status(401).json({
-        message: "Bạn chưa truyền Access Token ở header/Hoặc token bị hết hạn",
+        message: "B?n chua truy?n Access Token ? header/Ho?c token b? h?t h?n",
       });
     }
   }
