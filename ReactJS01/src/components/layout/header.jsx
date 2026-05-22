@@ -4,15 +4,24 @@ import {
   HomeOutlined,
   SettingOutlined,
   ShoppingOutlined,
+  ShoppingCartOutlined,
+  FileTextOutlined,
 } from "@ant-design/icons";
-import { Menu } from "antd";
+import { Menu, Badge } from "antd";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/auth.context";
+import { useCart } from "../context/cart.context";
 
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { auth, setAuth } = useContext(AuthContext);
+  const { cart } = useCart();
+  const cartQuantity = (cart?.items || []).reduce(
+    (s, it) => s + (it.quantity || 0),
+    0,
+  );
+
   console.log(">>> check auth: ", auth);
 
   const handleLogout = () => {
@@ -23,7 +32,7 @@ const Header = () => {
       user: {
         email: "",
         name: "",
-            role: "",
+        role: "",
       },
     });
     navigate("/");
@@ -40,10 +49,26 @@ const Header = () => {
       key: "products",
       icon: <ShoppingOutlined />,
     },
+    {
+      label: (
+        <Link to={"/cart"}>
+          <Badge count={cartQuantity} offset={[-5, 5]}>
+            Giỏ hàng
+          </Badge>
+        </Link>
+      ),
+      key: "cart",
+      icon: <ShoppingCartOutlined />,
+    },
     ...(auth.isAuthenticated
       ? [
           {
-            label: <Link to={"/user"}>Users</Link>,
+            label: <Link to={"/orders"}>Đơn hàng</Link>,
+            key: "orders",
+            icon: <FileTextOutlined />,
+          },
+          {
+            label: <Link to={"/user"}>Tài khoản</Link>,
             key: "user",
             icon: <UsergroupAddOutlined />,
           },
@@ -79,6 +104,19 @@ const Header = () => {
       location.pathname.startsWith("/product")
     ) {
       setCurrent("products");
+      return;
+    }
+
+    if (location.pathname.startsWith("/cart")) {
+      setCurrent("cart");
+      return;
+    }
+
+    if (
+      location.pathname.startsWith("/orders") ||
+      location.pathname.startsWith("/order")
+    ) {
+      setCurrent("orders");
       return;
     }
 

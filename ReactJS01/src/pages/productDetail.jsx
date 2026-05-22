@@ -16,13 +16,17 @@ import {
   Row,
   Space,
   Statistic,
+  Spin,
   Tag,
   Typography,
   notification,
 } from "antd";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useContext } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useCart } from "../components/context/cart.context";
+import { AuthContext } from "../components/context/auth.context";
 import ProductCard from "../components/store/productCard";
+import { getAllProductsApi } from "../util/api";
 import {
   formatPrice,
   getProductById,
@@ -34,9 +38,53 @@ const { Title, Paragraph, Text } = Typography;
 const ProductDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const product = useMemo(() => getProductById(id), [id]);
-  const similarProducts = useMemo(() => getSimilarProducts(product), [product]);
   const [quantity, setQuantity] = useState(1);
+  const { addToCart } = useCart();
+  const { auth } = useContext(AuthContext);
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        setLoading(true);
+
+        const response = await getAllProductsApi();
+        const productsFromApi = Array.isArray(response?.data)
+          ? response.data
+          : response?.data?.data || response?.data?.products || [];
+
+        const matchedProduct = productsFromApi.find(
+          (item) => (item._id || item.id) === id,
+        );
+
+        if (matchedProduct) {
+          setProduct(matchedProduct);
+          return;
+        }
+
+        const fallbackProduct = getProductById(id);
+        setProduct(fallbackProduct || null);
+      } catch (error) {
+        console.error("Failed to load product detail:", error);
+        setProduct(getProductById(id) || null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProduct();
+  }, [id]);
+
+  const similarProducts = useMemo(() => getSimilarProducts(product), [product]);
+
+  if (loading) {
+    return (
+      <Card bordered={false} className="storefront-page">
+        <Spin size="large" />
+      </Card>
+    );
+  }
 
   if (!product) {
     return (
@@ -60,10 +108,30 @@ const ProductDetailPage = () => {
   const handleIncrease = () =>
     setQuantity((current) => Math.min(product.stock, current + 1));
 
-  const handleAddToCart = () => {
-    notification.success({
-      message: "Đã thêm vào giỏ",
-      description: `${product.name} x${quantity} đã được ghi nhận trong bản demo.`,
+  const productId = product._id || product.id;
+
+  const handleAddToCart = async () => {
+    const result = await addToCart(
+      {
+        _id: product._id || product.id,
+        name: product.name,
+        price: product.price,
+        images: product.images,
+      },
+      quantity,
+    );
+
+    if (result.success) {
+      notification.success({
+        message: "Đã thêm vào giỏ",
+        description: `${product.name} x${quantity} đã được thêm vào giỏ hàng.`,
+      });
+      return;
+    }
+
+    notification.error({
+      message: "Không thể thêm vào giỏ",
+      description: result.message,
     });
   };
 
@@ -90,7 +158,7 @@ const ProductDetailPage = () => {
           <Card bordered={false} className="detail-media">
             <Carousel dots>
               {product.images.map((image, index) => (
-                <div key={`${product.id}-${index}`} className="detail-slide">
+                <div key={`${productId}-${index}`} className="detail-slide">
                   <img src={image} alt={product.name} />
                 </div>
               ))}
@@ -179,6 +247,36 @@ const ProductDetailPage = () => {
                 </Button>
                 <Button onClick={() => navigate("/products")}>
                   Xem sản phẩm khác
+                </Button>
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    const buyNow = {
+                      items: [
+                        {
+                          productId: product._id || product.id,
+                          quantity,
+                          price: product.price,
+                          product: {
+                            name: product.name,
+                            images: product.images,
+                          },
+                        },
+                      ],
+                    };
+
+                    if (!auth?.isAuthenticated) {
+                      navigate("/login", {
+                        state: { redirectTo: "/checkout", buyNow },
+                      });
+                      return;
+                    }
+
+                    navigate("/checkout", { state: { buyNow } });
+                  }}
+                  disabled={!product.stock}
+                >
+                  Mua ngay
                 </Button>
               </Space>
             </Space>

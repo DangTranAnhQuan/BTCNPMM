@@ -38,6 +38,7 @@ const loginService = async (email1, password) => {
         };
       } else {
         const payload = {
+          id: user._id.toString(),
           email: user.email,
           name: user.name,
           role: user.role,
@@ -50,6 +51,7 @@ const loginService = async (email1, password) => {
           EC: 0,
           access_token,
           user: {
+            id: user._id.toString(),
             email: user.email,
             name: user.name,
             role: user.role,

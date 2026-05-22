@@ -1,0 +1,31 @@
+.order-history-page {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.order-history-loading,
+.order-history-empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  padding: 40px 20px;
+}
+
+.order-id {
+  font-family: monospace;
+  font-weight: 600;
+  color: #1890ff;
+}
+
+.price {
+  color: #ff4d4f;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .order-history-page {
+    padding: 12px;
+  }
+}

@@ -1,0 +1,105 @@
+.order-detail-page {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.order-detail-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+.status-description {
+  background: #f5f5f5;
+  padding: 15px;
+  border-radius: 4px;
+  border-left: 4px solid #1890ff;
+}
+
+.status-description p {
+  margin: 0;
+  color: #333;
+}
+
+.order-item-detail {
+  padding: 15px;
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+  margin-bottom: 15px;
+}
+
+.order-item-detail img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.order-item-detail h4 {
+  margin: 0 0 10px;
+}
+
+.order-item-detail p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+.order-item-detail .subtotal {
+  color: #ff4d4f;
+  font-weight: 600;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.summary-item span:first-child {
+  color: #666;
+  font-weight: 500;
+}
+
+.shipping-details {
+  background: #f9f9f9;
+  padding: 12px;
+  border-radius: 4px;
+}
+
+.shipping-details p {
+  margin: 5px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.price-details {
+  background: #f9f9f9;
+  padding: 12px;
+  border-radius: 4px;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.price-row.total {
+  border: none;
+  border-top: 2px solid #ff4d4f;
+  font-weight: 600;
+  color: #ff4d4f;
+  padding: 12px 0;
+  margin-top: 8px;
+}
+
+@media (max-width: 768px) {
+  .order-detail-page {
+    padding: 12px;
+  }
+}

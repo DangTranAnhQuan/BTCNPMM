@@ -1,13 +1,14 @@
 import { useContext } from "react";
 import { Button, Col, Divider, Form, Input, notification, Row } from "antd";
 import { loginApi } from "../util/api";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AuthContext } from "../components/context/auth.context";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 
 const LoginPage = () => {
   const navigate = useNavigate();
   const { setAuth } = useContext(AuthContext);
+  const location = useLocation();
 
   const onFinish = async (values) => {
     const { email, password } = values;
@@ -28,7 +29,15 @@ const LoginPage = () => {
           role: res?.user?.role ?? "",
         },
       });
-      navigate("/");
+      const redirectTo = location.state?.redirectTo;
+      const redirectState = location.state?.buyNow
+        ? { buyNow: location.state.buyNow }
+        : undefined;
+      if (redirectTo) {
+        navigate(redirectTo, { state: redirectState });
+      } else {
+        navigate("/");
+      }
     } else {
       notification.error({
         message: "LOGIN USER",

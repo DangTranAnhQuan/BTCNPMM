@@ -1,7 +1,8 @@
 require("dotenv").config();
 const jwt = require("jsonwebtoken");
+const User = require("../models/user");
 
-const auth = (req, res, next) => {
+const auth = async (req, res, next) => {
   const white_lists = [
     "/",
     "/register",
@@ -27,7 +28,34 @@ const auth = (req, res, next) => {
 
       try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        const userId = decoded.id || decoded._id;
+        if (!userId && decoded.email) {
+          const user = await User.findOne({ email: decoded.email }).select(
+            "_id email name role",
+          );
+
+          if (!user) {
+            return res.status(401).json({
+              message: "Không tìm thấy tài khoản",
+            });
+          }
+
+          req.user = {
+            id: user._id.toString(),
+            _id: user._id.toString(),
+            email: user.email,
+            name: user.name,
+            role: user.role,
+            createdBy: "hoidanit",
+          };
+
+          return next();
+        }
+
         req.user = {
+          id: userId.toString(),
+          _id: userId.toString(),
           email: decoded.email,
           name: decoded.name,
           role: decoded.role,
@@ -37,7 +65,7 @@ const auth = (req, res, next) => {
         next();
       } catch (error) {
         return res.status(401).json({
-          message: "Token b? h?t h?n/ho?c kh�ng h?p l?",
+          message: "Token b? h?t h?n/ho?c kh�ng h?p l?",
         });
       }
     } else {

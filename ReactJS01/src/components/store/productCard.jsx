@@ -1,11 +1,14 @@
 import { FireOutlined, ShoppingOutlined } from "@ant-design/icons";
-import { Card, Progress, Rate, Space, Tag, Typography } from "antd";
-import { Link } from "react-router-dom";
+import { Card, Progress, Rate, Space, Tag, Typography, Button } from "antd";
+import { Link, useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { AuthContext } from "../context/auth.context";
 import { formatPrice } from "../../data/storefront";
 
 const { Text, Title } = Typography;
 
 const ProductCard = ({ product, compact = false }) => {
+  const productId = product._id || product.id;
   const soldPercent = Math.min(
     100,
     Math.round((product.sold / (product.sold + product.stock)) * 100),
@@ -16,7 +19,7 @@ const ProductCard = ({ product, compact = false }) => {
       className={`product-card ${compact ? "compact" : ""}`}
       bordered={false}
       cover={
-        <Link to={`/product/${product.id}`}>
+        <Link to={`/product/${productId}`}>
           <div
             className="product-image"
             style={{ backgroundImage: `url(${product.images[0]})` }}
@@ -33,7 +36,7 @@ const ProductCard = ({ product, compact = false }) => {
           <Tag color="volcano">{product.badge}</Tag>
           <Text type="secondary">{product.category}</Text>
         </div>
-        <Link to={`/product/${product.id}`} className="product-title-link">
+        <Link to={`/product/${productId}`} className="product-title-link">
           <Title level={compact ? 5 : 4} style={{ marginBottom: 0 }}>
             {product.name}
           </Title>
@@ -60,8 +63,48 @@ const ProductCard = ({ product, compact = false }) => {
             <FireOutlined /> Đã bán {product.sold}
           </Text>
         </div>
+        <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+          <Link to={`/product/${productId}`}>
+            <Button type="default">Xem</Button>
+          </Link>
+          <BuyNowButton product={product} />
+        </div>
       </Space>
     </Card>
+  );
+};
+
+const BuyNowButton = ({ product }) => {
+  const navigate = useNavigate();
+  const { auth } = useContext(AuthContext);
+
+  const handleBuyNow = () => {
+    const buyNow = {
+      items: [
+        {
+          productId: product._id || product.id,
+          quantity: 1,
+          price: product.price,
+          product: {
+            name: product.name,
+            images: product.images,
+          },
+        },
+      ],
+    };
+
+    if (!auth?.isAuthenticated) {
+      navigate("/login", { state: { redirectTo: "/checkout", buyNow } });
+      return;
+    }
+
+    navigate("/checkout", { state: { buyNow } });
+  };
+
+  return (
+    <Button type="primary" onClick={handleBuyNow}>
+      Mua ngay
+    </Button>
   );
 };
 
