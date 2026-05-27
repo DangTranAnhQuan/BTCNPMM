@@ -65,12 +65,12 @@ const auth = async (req, res, next) => {
         next();
       } catch (error) {
         return res.status(401).json({
-          message: "Token b? h?t h?n/ho?c kh�ng h?p l?",
+          message: "Token bị hết hạn/hoặc không hợp lệ?",
         });
       }
     } else {
       return res.status(401).json({
-        message: "B?n chua truy?n Access Token ? header/Ho?c token b? h?t h?n",
+        message: "Bạn chưa truy cập Access Token trong header/Hoặc token đã hết hạn",
       });
     }
   }
